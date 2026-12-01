@@ -646,7 +646,7 @@
       <button id="returnBtn">♻️ 환입·폐기</button>
       <button id="scheduleBtn">📅 일정표</button>
       <button id="seojaeBtn" title="품절약 서재 열기 (박중문 PC에서만 열림)">📚 품절약 서재</button>
-      <button id="obsidianBtn">🗒️ 옵시디언</button>
+      <button id="scmBtn">🗺️ SCM</button>
       <button id="epmBtn">📈 EPM</button>
       <button id="printBtn">🖨 PDF로 출력</button>
     </div>
@@ -1141,6 +1141,7 @@ let ROWS = [], CATS = [], DEPTS = [];
 let DW_URL = "";  // 대웅물류현황 주소: 구글시트 L열 1행 값
 let DIRECT_URL = "";  // 직거래 활성화 주소: 구글시트 M열 1행 값
 let LOGISTICS_URL = "";  // 로직스 주소: 구글시트 N열 1행 값
+let SCM_URL = "";  // SCM 업무지도 주소: 구글시트 O열 1행 값
 function applyDynamicLinks(){
   document.querySelectorAll('a[data-linkkey="directUrl"]').forEach(a=>{
     if(DIRECT_URL){ a.href = DIRECT_URL; }
@@ -1189,6 +1190,10 @@ function loadData(payload, flash){
   lastGeneratedAt = payload.generatedAt;
   DW_URL = payload.dwUrl || "";
   DIRECT_URL = payload.directUrl || "";
+  SCM_URL = payload.scmUrl || "";
+  const scBtn = document.getElementById("scmBtn");
+  scBtn.title = SCM_URL ? SCM_URL : "구글시트 O열 1행에 주소가 없습니다";
+  scBtn.style.opacity = SCM_URL ? "" : ".5";
   LOGISTICS_URL = payload.logisticsUrl || "";
   const lgBtn = document.getElementById("logisticsBtn");
   lgBtn.title = LOGISTICS_URL ? LOGISTICS_URL : "구글시트 N열 1행에 주소가 없습니다";
@@ -1290,7 +1295,8 @@ function buildPayloadFromTable(table){
   const dwUrl = /^https?:\/\//i.test(header[11]||"") ? header[11] : "";
   const directUrl = /^https?:\/\//i.test(header[12]||"") ? header[12] : "";
   const logisticsUrl = /^https?:\/\//i.test(header[13]||"") ? header[13] : "";
-  return {generatedAt: new Date().toLocaleString("ko-KR"), rows, dwUrl, directUrl, logisticsUrl};
+  const scmUrl = /^https?:\/\//i.test(header[14]||"") ? header[14] : "";
+  return {generatedAt: new Date().toLocaleString("ko-KR"), rows, dwUrl, directUrl, logisticsUrl, scmUrl};
 }
 
 let lastRawCsv = null;
@@ -1709,7 +1715,7 @@ document.getElementById("epmBtn").addEventListener("click", ()=>window.open("htt
 document.getElementById("returnBtn").addEventListener("click", ()=>window.open("http://10.1.206.105:8080/%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C/%EB%A7%A4%EC%B6%9C%ED%9D%90%EB%A6%84%EB%8F%84/index.html","_blank"));
 document.getElementById("scheduleBtn").addEventListener("click", ()=>window.open("schedule.html","_blank"));
 document.getElementById("seojaeBtn").addEventListener("click", ()=>{ location.href="seojae://start"; });   // 박중문 PC 전용: 품절약서재_프로토콜_등록.reg → world.py
-document.getElementById("obsidianBtn").addEventListener("click", ()=>window.open("obsidian://open?vault="+encodeURIComponent("옵시디언")+"&file="+encodeURIComponent("할일 대시보드"),"_blank"));
+document.getElementById("scmBtn").addEventListener("click", ()=>{ if(SCM_URL) window.open(SCM_URL,"_blank"); });
 
 function startApp(){
   renderKpiPanel();
