@@ -371,7 +371,7 @@
     /* ---- 기둥 ---- */
     .pillar{
       --accent:var(--blue); --accent-l:#8fa8f5;
-      position:relative; flex:1 1 0; min-height:min-content;
+      position:relative; flex:0 0 auto; min-height:min-content;  /* 박스 높이는 내용에 맞춤(화면 높이로 늘리지 않음) */
       background:var(--panel); border:1px solid var(--border); border-radius:.9em; box-shadow:var(--shadow);
       padding:.85em 1.1em .95em 1.35em; display:flex; flex-direction:column; gap:.65em;
     }
@@ -499,6 +499,17 @@
     .rail .today-item{background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.13); color:#eef0f6; font-size:.84em; padding:.5em .75em;}
     .rail .today-item .d, .rail .today-item .cat-tag, .rail .today-item .owners{color:rgba(255,255,255,.64);}
     .rail .today-empty{background:rgba(255,255,255,.07); color:rgba(255,255,255,.78); font-size:.84em;}
+    /* 오늘 추가한 일: 접힌 카드 (누르면 목록 펼침) */
+    .rail .acc-head{display:flex; align-items:center; gap:.5em; width:100%; font:inherit; font-size:1.05em; font-weight:700; color:#fff; text-align:left; cursor:pointer;
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13); border-radius:.7em; padding:.6em .85em;}
+    .rail .acc-head:hover{background:rgba(255,255,255,.12);}
+    .rail .acc-head:focus-visible{outline:.15em solid rgba(255,255,255,.7); outline-offset:.1em;}
+    .rail .acc-head .cnt{font-size:.75em; font-weight:600; background:rgba(255,255,255,.16); padding:2px 9px; border-radius:20px;}
+    .rail .acc-head .acc-ch{margin-left:auto; transition:transform .2s;}
+    .rail :is(.added-panel,.done-panel).open .acc-head .acc-ch{transform:rotate(180deg);}
+    .rail :is(.added-panel,.done-panel):not(.open) .today-list, .rail :is(.added-panel,.done-panel):not(.open) .today-empty{display:none;}
+    .rail :is(.added-panel,.done-panel).open .today-list, .rail :is(.added-panel,.done-panel).open .today-empty{margin-top:.5em;}
+    @media print{ .rail :is(.added-panel,.done-panel) .today-list, .rail :is(.added-panel,.done-panel) .today-empty{display:block !important; margin-top:.3em;} .rail .acc-head .acc-ch{display:none;} }
     .rail .stats{grid-template-columns:repeat(5,1fr); gap:.4em; margin:0;}
     .rail .stat{background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.13); box-shadow:none; padding:.55em .3em; text-align:center; border-radius:.6em;}
     .rail .stat .num{font-size:1.55em; color:#fff !important;}
@@ -1533,8 +1544,10 @@ function renderDoneTodayPanel(){
   const listHtml = count===0
     ? '<div class="today-empty">오늘 완료 처리된 항목이 아직 없습니다.</div>'
     : `<div class="today-list">${items.map(todayItemHtml).join("")}</div>`;
-  panel.innerHTML = `<h2>✅ 오늘 완료한 일 <span class="cnt">${count}건</span></h2>${listHtml}`;
+  panel.classList.toggle("open", doneAccOpen);
+  panel.innerHTML = `<button type="button" class="acc-head" aria-expanded="${doneAccOpen}"><span>✅ 오늘 완료한 일</span><span class="cnt">${count}건</span><span class="acc-ch" aria-hidden="true">▾</span></button>${listHtml}`;
 }
+let doneAccOpen = false;
 
 function renderAddedTodayPanel(){
   const panel = document.getElementById("addedTodayPanel");
@@ -1544,8 +1557,17 @@ function renderAddedTodayPanel(){
   const listHtml = count===0
     ? '<div class="today-empty">오늘 새로 등록된 항목이 아직 없습니다.</div>'
     : `<div class="today-list">${items.map(todayItemHtml).join("")}</div>`;
-  panel.innerHTML = `<h2>🆕 오늘 추가한 일 <span class="cnt">${count}건</span></h2>${listHtml}`;
+  panel.classList.toggle("open", addedPanelOpen);
+  panel.innerHTML = `<button type="button" class="acc-head" aria-expanded="${addedPanelOpen}"><span>🆕 오늘 추가한 일</span><span class="cnt">${count}건</span><span class="acc-ch" aria-hidden="true">▾</span></button>${listHtml}`;
 }
+// 오늘 추가한 일은 접힌 카드로 보여주고, 누르면 목록을 펼친다 (시트가 갱신돼 다시 그려져도 펼침 상태 유지)
+let addedPanelOpen = false;
+document.addEventListener("click", e=>{
+  const h = e.target.closest && e.target.closest("#addedTodayPanel .acc-head, #doneTodayPanel .acc-head");
+  if(!h) return;
+  if(h.closest("#addedTodayPanel")){ addedPanelOpen = !addedPanelOpen; renderAddedTodayPanel(); }
+  else { doneAccOpen = !doneAccOpen; renderDoneTodayPanel(); }
+});
 
 function renderStats(rows){
   const total = rows.length;
