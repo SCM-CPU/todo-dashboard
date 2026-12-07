@@ -492,6 +492,20 @@
       background:linear-gradient(160deg, var(--dark1), var(--dark2)); color:#eef0f6; border-radius:.9em;
       padding:1em; display:flex; flex-direction:column; gap:.9em; box-shadow:var(--shadow); min-width:0;
     }
+    /* 전체·오늘·이번주 보기 전환 */
+    .rail{position:relative;}
+    .rail-tabs{position:absolute; top:1em; right:1em; display:flex; gap:.25em; z-index:2;}
+    .rail-tabs button{font:inherit; font-size:.8em; font-weight:700; line-height:1.4; white-space:nowrap; cursor:pointer;
+      color:rgba(255,255,255,.78); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:2em; padding:.2em .8em;}
+    .rail-tabs button:hover{background:rgba(255,255,255,.16);}
+    .rail-tabs button:focus-visible{outline:.15em solid rgba(255,255,255,.8); outline-offset:.1em;}
+    .rail-tabs button[aria-pressed="true"]{background:#fff; border-color:#fff; color:#141c36;}
+    @media screen{
+      .rail[data-view="today"] > :not(.rail-tabs):not(#todayPanel), .rail[data-view="week"] > :not(.rail-tabs):not(#weekPanel){display:none;}
+      .rail[data-view="today"] .today-list, .rail[data-view="week"] .today-list{max-height:none; overflow:visible;}
+    }
+    @media print{ .rail-tabs{display:none;} }
+    @media screen and (max-width:860px){ .rail-tabs{position:static; justify-content:flex-end; margin-bottom:-.4em;} }
     .rail .today-panel{background:none; border:0; box-shadow:none; padding:0; margin:0;}
     .rail .today-panel h2{font-size:1.2em; color:#fff; margin-bottom:.5em;}
     .rail .today-panel h2 .cnt{background:rgba(255,255,255,.16); color:#fff; font-size:.75em;}
@@ -665,7 +679,12 @@
 
   <div class="stage" id="stage">
     <div class="kpi-panel" id="kpiPanel"></div>
-    <aside class="rail" aria-label="오늘 할 일">
+    <aside class="rail" aria-label="오늘 할 일" data-view="all">
+      <div class="rail-tabs" role="group" aria-label="목록 보기">
+        <button type="button" data-view="all" aria-pressed="true">전체</button>
+        <button type="button" data-view="today" aria-pressed="false">오늘</button>
+        <button type="button" data-view="week" aria-pressed="false">이번주</button>
+      </div>
       <div class="today-panel" id="todayPanel"></div>
       <div class="today-panel week-panel" id="weekPanel"></div>
       <div class="stats" id="stats"></div>
@@ -1508,6 +1527,15 @@ document.addEventListener("mouseover", e=>{
 document.addEventListener("focusin", e=>{ const el = e.target.closest && e.target.closest(".today-item[data-ti]"); if(el) showTip(el); });
 document.addEventListener("focusout", hideTip);
 window.addEventListener("scroll", hideTip, true);
+
+// 오른쪽 패널 보기 전환: 전체(기본) / 오늘 / 이번주. 오늘·이번주는 해당 목록만 잘림 없이 모두 보여준다.
+document.querySelector(".rail").addEventListener("click", e=>{
+  const b = e.target.closest(".rail-tabs button");
+  if(!b) return;
+  const rail = b.closest(".rail");
+  rail.dataset.view = b.dataset.view;
+  rail.querySelectorAll(".rail-tabs button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+});
 
 function renderTodayPanel(){
   const panel = document.getElementById("todayPanel");
