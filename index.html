@@ -992,7 +992,7 @@ function numCellDirectVc(k, kind){
   const dpc = kind==="direct" ? m.find(x=>x.partial && x.pharma!=null) : null;   // 직거래: 진행 중인 달(시트 2번째 탭의 날짜 값)
   const dpcTxt = dpc ? `<br><b>${dpc.asof?dpc.asof+" 현재":dpc.m+"월 진행 중"} 제약 ${dpc.pharma}% · 그룹사 ${dpc.group}%</b> · ${cur.m}월 대비 제약 <b class="pc${dpc.pharma<cur.pharma?' dn':''}">${dpc.pharma<cur.pharma?'▼':(dpc.pharma>cur.pharma?'▲':'＝')} ${Math.abs(dpc.pharma-cur.pharma)}%p</b>` : "";
   const pcur = kind==="vc" ? m.find(x=>x.partial && x.pp!=null) : null;   // 순도: 진행 중인 달 vs 지난달 같은 영업일 수 누계
-  const pcTxt = pcur ? `<br><b>${pcur.asof} 현재 ${nf(pcur.val)}억</b> · ${pcur.pvm}월 같은 ${pcur.bd}영업일 대비 <b class="pc${pcur.pp<0?' dn':''}">${pcur.pp<0?'▼':'▲'} ${Math.abs(pcur.pp).toFixed(1)}%</b> <small>(${nf(pcur.pv)}억 → ${nf(pcur.val)}억 · ${(pcur.val-pcur.pv)<0?"-":"+"}${nf(Math.round(Math.abs(pcur.val-pcur.pv)*10)/10)}억)</small>` : "";
+  const pcTxt = pcur ? `<br><b>${pcur.asof} 현재 ${nf(pcur.val)}억</b> · ${pcur.pvm}월 같은 ${pcur.bd}영업일 대비 <b class="pc${pcur.pp<0?' dn':''}">${pcur.pp<0?'▼':'▲'} ${Math.abs(pcur.pp).toFixed(1)}%</b><br><small>(${nf(pcur.pv)}억 → ${nf(pcur.val)}억 · ${(pcur.val-pcur.pv)<0?"-":"+"}${nf(Math.round(Math.abs(pcur.val-pcur.pv)*10)/10)}억)</small>` : "";
   const ns = kind==="direct"
     ? `그룹사 <b>${cur.group}%</b> · ${k.target}<br>${stripParen(k.valueNote)}${dpcTxt}`
     : `${k.target}<br>${stripParen(k.valueNote)}${pcTxt}`;
@@ -1035,7 +1035,7 @@ function numCellOutlets(k){
   const o = k.outlets, m = o.monthly; let li = lastIdx(m, "act"); while(li>0 && m[li].partial) li--;   // 진행 중인 달은 큰 숫자에서 제외(마감된 달 기준)
   const cur = m[li], prev = m[li-1];
   const pcur = m.find(x=>x.partial && x.pp!=null);
-  const pcTxt = pcur ? `<br><b>${pcur.asof} 현재 ${nfc(pcur.act)}처</b> · ${pcur.pvm}월 같은 ${pcur.bd}영업일 대비 <b class="pc${pcur.pp<0?' dn':''}">${pcur.pp<0?'▼':'▲'} ${Math.abs(pcur.pp).toFixed(1)}%</b> <small>(${nfc(pcur.pv)} → ${nfc(pcur.act)}처 · ${(pcur.act-pcur.pv)<0?"-":"+"}${nfc(Math.abs(pcur.act-pcur.pv))}처)</small>` : "";
+  const pcTxt = pcur ? `<br><b>${pcur.asof} 현재 ${nfc(pcur.act)}처</b> · ${pcur.pvm}월 같은 ${pcur.bd}영업일 대비 <b class="pc${pcur.pp<0?' dn':''}">${pcur.pp<0?'▼':'▲'} ${Math.abs(pcur.pp).toFixed(1)}%</b><br><small>(${nfc(pcur.pv)} → ${nfc(pcur.act)}처 · ${(pcur.act-pcur.pv)<0?"-":"+"}${nfc(Math.abs(pcur.act-pcur.pv))}처)</small>` : "";
   const pm = m[m.indexOf(pcur)-1];
   const jn = pcur && pcur.join!=null && pm && pm.join!=null ? pcur.join - pm.join : null;
   const jTxt = jn==null ? "" : `<br><b>${pcur.asof} 현재 가입처 ${nfc(pcur.join)}처</b> · ${pm.m}월 말 대비 순증 <b>${jn<0?"-":"+"}${nfc(Math.abs(jn))}처</b>`;
