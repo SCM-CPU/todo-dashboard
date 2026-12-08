@@ -505,6 +505,17 @@
       .rail[data-view="today"] .today-list, .rail[data-view="week"] .today-list{max-height:none; overflow:visible;}
     }
     @media print{ .rail-tabs{display:none;} }
+    /* 오늘·이번주 보기: 메인 담당자(주인 첫 번째 이름)별로 묶어 보여준다. 전체 보기·인쇄는 기존 목록 */
+    .owner-groups{display:none;}
+    .owner-group h3{display:flex; align-items:center; gap:.5em; margin:0 0 .4em; font-size:.95em; color:#fff;}
+    .owner-group h3 .who{background:#fff; color:#141c36; border-radius:20px; padding:.1em .75em;}
+    .owner-group h3 .n{font-size:.85em; font-weight:600; color:rgba(255,255,255,.66);}
+    .rail .owner-group .today-item{border-left:.25em solid rgba(255,255,255,.7);}
+    .co-owner{font-size:.85em; white-space:nowrap; color:rgba(255,255,255,.64);}
+    @media screen{
+      .rail[data-view="today"] .today-list.flat, .rail[data-view="week"] .today-list.flat{display:none;}
+      .rail[data-view="today"] .owner-groups, .rail[data-view="week"] .owner-groups{display:flex; flex-direction:column; gap:.9em;}
+    }
     @media screen and (max-width:860px){ .rail-tabs{position:static; justify-content:flex-end; margin-bottom:-.4em;} }
     .rail .today-panel{background:none; border:0; box-shadow:none; padding:0; margin:0;}
     .rail .today-panel h2{font-size:1.2em; color:#fff; margin-bottom:.5em;}
@@ -1484,15 +1495,32 @@ function attachHtml(row){
 
 // 패널 항목 공통 템플릿. 담당자는 화면에서는 숨기고(인쇄에는 표시) 마우스를 올리면 말풍선으로 보여준다.
 const TIPS = [];
-function todayItemHtml(r){
+function todayItemHtml(r, grouped){
+  const others = grouped === true ? (r.owners||[]).slice(1) : [];
+  const coOwner = others.length ? `<span class="co-owner">+ ${others[0]}${others.length>1 ? ` 외 ${others.length-1}` : ""}</span>` : "";
   return `
         <div class="today-item" tabindex="0" data-ti="${TIPS.push(r)-1}">
           <span class="cat-tag">${CAT_ICON[r.cat]||"📌"} ${r.cat}</span>
           <span class="tt">${r.title}${r.detail?` <span class="d">· ${r.detail}</span>`:''}</span>
+          ${coOwner}
           ${r.statusKey ? badgeHtml(r) : ''}
           <span class="owners">${(r.owners||[]).join(", ")}</span>
         </div>
       `;
+}
+
+// 팀 3명은 일이 없어도 0건으로 표시하고, 그 밖의 메인 담당은 '기타'로 모은다
+const TEAM = ["박중문","정상문","조혜영"];
+function ownerListHtml(items){
+  const mainOf = r => ((r.owners||[])[0]||"").split("/")[0].trim();
+  const groups = [...TEAM, "기타"].map((name,i)=>({name, i, list:items.filter(r=>
+    i < TEAM.length ? mainOf(r)===name : !TEAM.includes(mainOf(r)))}));
+  return `<div class="today-list flat">${items.map(r=>todayItemHtml(r)).join("")}</div>
+    <div class="owner-groups">${groups.filter(g=>g.i<TEAM.length || g.list.length).map(g=>`
+      <section class="owner-group" data-o="${g.i}">
+        <h3><span class="who">${g.name}</span><span class="n">${g.list.length}건</span></h3>
+        ${g.list.length ? `<div class="today-list">${g.list.map(r=>todayItemHtml(r, g.i<TEAM.length)).join("")}</div>` : ""}
+      </section>`).join("")}</div>`;
 }
 
 let tipFor = null;
@@ -1544,7 +1572,7 @@ function renderTodayPanel(){
   const count = items.length;
   const listHtml = count===0
     ? '<div class="today-empty">🎉 오늘 마감이거나 지연된 항목이 없습니다.</div>'
-    : `<div class="today-list">${items.map(todayItemHtml).join("")}</div>`;
+    : ownerListHtml(items);
   panel.innerHTML = `<h2>🔥 오늘 해야 하는 일 <span class="cnt">${count}건</span></h2>${listHtml}`;
 }
 
@@ -1567,7 +1595,7 @@ function renderWeekPanel(){
   const count = items.length;
   const listHtml = count===0
     ? '<div class="today-empty">이번주 남은 마감 일정이 없습니다.</div>'
-    : `<div class="today-list">${items.map(todayItemHtml).join("")}</div>`;
+    : ownerListHtml(items);
   panel.innerHTML = `<h2>🗓 이번주 해야 하는 일 <span class="cnt">${count}건</span></h2>${listHtml}`;
 }
 
