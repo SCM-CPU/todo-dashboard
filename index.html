@@ -1111,7 +1111,7 @@ function renderKpiPanel(){
 
 // ===== 직거래 활성화: 구글시트 2번째 탭("직거래 데이터")의 값을 월별 데이터에 반영 =====
 // 열: 날짜 / 회사 / 구분(DCM·직거래처) / 매출(원). 직거래율 = 직거래 매출 ÷ (직거래 매출 + DCM 매출 ÷ 1.1)
-// 날짜 칸이 "11월 마감"이면 그 달 마감값, "12/11"·"12월 11일"처럼 날짜면 진행 중인 달("12/11 현재")로 표시한다.
+// 날짜 칸이 "11월 마감"이면 그 달 마감값, "12/11"·"12월 11일"처럼 날짜면 진행 중인 달("12/11 현재")로 표시한다. 기간("2026-12-01~2026-12-07")이면 끝 날짜를 쓴다.
 // 이 탭을 읽지 못하면(오프라인 등) 화면에 있던 값을 그대로 둔다.
 const DIRECT_TAB_URL = "https://docs.google.com/spreadsheets/d/1k8ZihujSAs_DKBLEkOKiKo44Xf4RdRkOvAypuJ7qGzk/export?format=csv&gid=1796296755";
 let directTabSig = "";
@@ -1131,6 +1131,7 @@ function directCsv(text){
 }
 function wonNum(s){ const t=String(s==null?"":s).replace(/[^0-9.\-]/g,""); const n=parseFloat(t); return (t===""||isNaN(n)) ? null : n; }
 function directLabel(lab){   // → {m, partial, asof} 또는 null
+  lab=lab.split(/\s*[~～〜]\s*/).pop();   // "2026-12-01~2026-12-07" 같은 기간은 끝 날짜 기준
   let a;
   if((a=lab.match(/^(\d{1,2})\s*월\s*마감$/))) return {m:+a[1], partial:false, asof:""};
   if((a=lab.match(/^(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?$/))) return {m:+a[2], partial:true, asof:`${+a[2]}/${+a[3]}`};
