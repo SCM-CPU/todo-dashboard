@@ -85,6 +85,11 @@
   .sync-box button:hover{background:rgba(255,255,255,.18);}
   #syncNowBtn{border:none; background:none; padding:0; font-weight:400; color:var(--gold); text-decoration:underline;}
   #syncNowBtn:hover{background:none;}
+  /* 서버 신호등 실행 버튼: 헤더 오른쪽 위 빈 자리에 띄워 놓는다(흐름에서 빠지므로 헤더·버튼 줄의 크기와 줄바꿈은 그대로. 한 줄 헤더에서도 버튼 줄과 겹치지 않게 얇게). 좁은 화면·인쇄에서는 숨김 */
+  #serverLightBtn{position:absolute; top:6px; right:max(20px, calc((100vw - var(--wrap-max))/2 + 20px)); z-index:3; white-space:nowrap; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#fff; cursor:pointer; font-size:12px; font-weight:600; padding:3px 11px; border-radius:20px; text-decoration:none; transition:background .12s;}
+  #serverLightBtn:hover{background:rgba(255,255,255,.18);}
+  @media (max-width:860px){ #serverLightBtn{display:none;} }
+  @media print{ #serverLightBtn{display:none !important;} }
 
   .kpi-panel{display:grid; grid-template-columns:repeat(6,1fr); gap:14px; margin-bottom:22px;}
   .kpi-panel .kpi-card{grid-column:span 2;}
@@ -686,6 +691,7 @@
       <button id="epmBtn">📈 EPM</button>
       <button id="printBtn">🖨 PDF로 출력</button>
     </div>
+  <button id="serverLightBtn" title="서버 신호등 열기 (이 PC 전용 · 서버신호등_프로토콜_등록.reg를 한 번 등록해야 열림)">🚦 서버 신호등</button>
   </header>
 
   <div class="stage" id="stage">
@@ -1887,6 +1893,7 @@ document.getElementById("epmBtn").addEventListener("click", ()=>window.open("htt
 document.getElementById("returnBtn").addEventListener("click", ()=>window.open("http://10.1.206.105:8080/%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C/%EB%A7%A4%EC%B6%9C%ED%9D%90%EB%A6%84%EB%8F%84/index.html","_blank"));
 document.getElementById("scheduleBtn").addEventListener("click", ()=>window.open("schedule.html","_blank"));
 document.getElementById("seojaeBtn").addEventListener("click", ()=>{ location.href="seojae://start"; });   // 박중문 PC 전용: 품절약서재_프로토콜_등록.reg → world.py
+document.getElementById("serverLightBtn").addEventListener("click", ()=>{ location.href="serverlight://open"; });   // 이 PC 전용: 서버신호등_프로토콜_등록.reg → "서버 신호등 - 담당자용.exe"
 document.getElementById("scmBtn").addEventListener("click", ()=>{ if(SCM_URL) window.open(SCM_URL,"_blank"); });
 
 function startApp(){
