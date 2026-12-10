@@ -202,20 +202,28 @@ function parseCSV(text){
 function parseDeadlineJS(text){
   const t = (text||"").trim();
   if(!t || t === "수시") return {type:"adhoc", date:null};
-  const monthMatch = t.match(/(\d+)월/);
-  if(monthMatch){
-    const month = parseInt(monthMatch[1],10);
-    const year = new Date().getFullYear();
-    const pad = n=>String(n).padStart(2,"0");
-    const dayMatch = t.match(/(\d+)일/);
-    if(dayMatch){
-      const day = parseInt(dayMatch[1],10);
-      return {type:"date", date: `${year}-${pad(month)}-${pad(day)}`};
-    }
-    const lastDay = new Date(year, month, 0).getDate();
-    return {type:"monthend", date: `${year}-${pad(month)}-${pad(lastDay)}`};
+  const pad = n=>String(n).padStart(2,"0");
+  // 연도: ① "2027-1-5"·"2027.1.5"·"2027/1/5"처럼 연도가 앞에 붙은 날짜, ② "27년"/"2027년"이 들어간 "1월 5일" → 적힌 연도 그대로.
+  // ③ 연도가 없는 "1월 5일"은 올해로 보되, 6개월 넘게 지난 날짜는 내년으로 본다(예: 12월에 입력한 "1월 5일" = 내년).
+  // 메인대시보드·일정표·sync_todo.ps1(로컬 data.js)이 모두 같은 규칙이다.
+  let year = null, month, day = null, m;
+  if((m = t.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/))){
+    year = +m[1]; month = +m[2]; day = +m[3];
+  } else if((m = t.match(/(\d+)\s*월/))){
+    month = +m[1];
+    const dm = t.match(/(\d+)\s*일/); if(dm) day = +dm[1];
+    const ym = t.match(/(\d{2,4})\s*년/);
+    if(ym){ year = +ym[1]; if(year < 100) year += 2000; }
+  } else {
+    return {type:"adhoc", date:null};
   }
-  return {type:"adhoc", date:null};
+  if(year === null){
+    year = new Date().getFullYear();
+    if(Date.now() - new Date(year, month-1, day||1).getTime() > 183*86400000) year += 1;
+  }
+  if(day !== null) return {type:"date", date: `${year}-${pad(month)}-${pad(day)}`};
+  const lastDay = new Date(year, month, 0).getDate();
+  return {type:"monthend", date: `${year}-${pad(month)}-${pad(lastDay)}`};
 }
 
 function splitMulti(str){
