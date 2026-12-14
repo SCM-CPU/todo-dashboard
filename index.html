@@ -665,6 +665,24 @@
   @media print{ .ctabs{display:none;} }
 
 </style>
+<style>
+/* 직거래·VC 월별 표도 같은 카드 디자인 */
+@media screen{
+.p-detail .kpi-monthly{border:1px solid var(--border); border-radius:.9em; overflow:hidden; background:#fff; color:#1d2740; margin:.9em 0 0; padding:0; font-variant-numeric:tabular-nums;}
+.p-detail .kpi-monthly-base{margin:0; padding:.75em 1.1em; font-size:.86em; font-weight:700; color:#fff; background:#16264d; gap:1em;}
+.p-detail .kpi-monthly-unit{opacity:.65; white-space:nowrap;}
+.p-detail .kpi-monthly-table th, .p-detail .kpi-monthly-table td{border:0; padding:.62em 0;}
+.p-detail .kpi-monthly-table th{font-size:.74em; font-weight:600; color:#7a839a; background:#f7f8fb;}
+.p-detail .kpi-monthly-table td{font-size:.84em; font-weight:500; border-top:1px solid #eef0f5; color:#1d2740;}
+.p-detail .kpi-monthly-table td:first-child{font-weight:700; color:#1d2740; background:transparent;}
+.p-detail .kpi-monthly-table th:first-child{background:#f7f8fb;}
+.p-detail .kpi-monthly-table th.now{color:#8a6a14; background:#f6ecd0;}
+.p-detail .kpi-monthly-table td.now{font-weight:800; background:#fbf6e8;}
+.p-detail .kpi-monthly-table tbody tr:hover td{background:#f3f6fd;}
+.p-detail .kpi-monthly-table .rate{min-width:0; padding:.05em .25em; border-radius:2em; font-size:.92em; font-weight:800; color:#0b7a54; background:#e3f6ee;}
+.p-detail .kpi-monthly-table .rate.dn{color:#c0392b; background:#fdecea;}
+}
+</style>
 </head>
 <body>
 
@@ -818,9 +836,9 @@ const KPI_DATA = [
       {label:"98점대", text:"부산·평택 복산나이스", detail:"부산복산나이스 98.6 (고객클레임 38.6) · 평택복산나이스 98.2 (고객클레임 39 / 재고관리 19.2)"},
       {label:"95.6점", text:"평택 백제", detail:"평택백제약품 (고객클레임 38.8 / 재고관리 16.8)"}
     ] },
-  { cls:"kpi-svc", icon:"⭐", label:"블록형 · 종합도매", value:"B등급↑ 6/9", target:"등급 기준 S 99↑ · A 95↑ · B 90↑ · C 85↑",
+  { cls:"kpi-svc", icon:"⭐", label:"블록형 · 종합도매", value:"A등급↑ 4/9", target:"목표 A 이상 · S 99↑ · A 95↑ · B 90↑ · C 85↑",
     link:"slaeval://open", linkBlank:true, linkTitle:"블록형 거점도매 평가시스템 열기 (Chrome으로 열림, 도매사 미오픈·관리자만 사용중)",
-    pct:Math.round(6/9*100), sub:"11월 광주유진·파주 B→A, 평택복산 C→B · 인천 C→D",
+    pct:Math.round(4/9*100), sub:"11월 광주유진·파주 B→A, 평택복산 C→B · 인천 C→D",
     slaTitle:"11월 SLA 평가 · 종합도매",
     sla:[
       {label:"S", text:"대전백제 99.9", detail:"대전백제: DCM 60 / 권역 외 유통 30 / 커버리지 9.86"},
@@ -836,9 +854,9 @@ const KPI_DATA = [
         {label:"권역 커버리지", vals:[98.5,100.5,113.6,97.8,94.3,105.5,100.6], tip:"총 공급액 ÷ 권역 시장규모"}
       ],
       note:"종합도매 9개사 평균" } },
-  { cls:"kpi-svc", icon:"⭐", label:"블록형 · VC도매", value:"B등급↑ 3/3 (11월 3/3)", target:"3사 평가 (구색 30 · 재고 15 · 반품 25 · 품절 25)",
+  { cls:"kpi-svc", icon:"⭐", label:"블록형 · VC도매", value:"A등급↑ 0/3 (11월 0/3)", target:"목표 3사 A 이상 (구색 30 · 재고 15 · 반품 25 · 품절 25)",
     link:"https://script.google.com/macros/s/AKfycbz7CQu1gxzFQWtgu_BTommoaoWie4oHoN1BvhjBOG8cLItnGwL_qdwli6uF6L83J-I/exec", linkTitle:"VC 대시보드 열기",
-    pct:Math.round(3/3*100), sub:"12월 중간(12/14) · 인천 89→81점 B, 복산 87→79점 B, 백제 86→81점 B",
+    pct:Math.round(0/3*100), sub:"12월 중간(12/14) · 인천 89→81점 B, 복산 87→79점 B, 백제 86→81점 B",
     slaTitle:"SLA 평가 · VC도매 (11월 확정 → 12/14 현재)",
     sla:[
       {label:"인천약품", text:"89점 B → 81점 B", detail:"11월 구색 B 94.4% / 재고 S 100%↑ / 반품 S 100.0% / 품절 B 5.6%  →  12월 중간 구색 B 93.2% / 재고 S 100%↑ / 반품 B 98.2% / 품절 B 6.8%"},
@@ -856,9 +874,16 @@ const KPI_DATA = [
 ];
 
 function renderKpiMonthly(k){
-  const heads = k.monthly.map(x=>`<th>${x.m}월</th>`).join("");
+  const main = (k.monthlyRows[0]||{}).field;
+  let now=-1; k.monthly.forEach((x,i)=>{ if(x[main]!=null && !x.partial) now=i; });   // 마감된 가장 늦은 달 강조
+  const heads = k.monthly.map((x,i)=>`<th${i===now?' class="now"':''}>${x.m}월</th>`).join("");
+  const rate = (field, v, unit) => {
+    if(!["pp","ppx","dact","djoin"].includes(field)) return v+unit;
+    const n = parseFloat(String(v).replace(/,/g,""));
+    return n ? `<span class="rate${n<0?' dn':''}">${n<0?'▼':'▲'}${String(v).replace(/^[+-]/,"")}${unit}</span>` : v+unit;
+  };
   const row = (label, field, unit) => `<tr><td>${label}</td>` +
-    k.monthly.map(x=>`<td${x[field]==null?' class="empty"':''}>${x[field]!=null?(field==="pp"&&x[field]>0?"+":"")+x[field]+unit:'-'}</td>`).join("") + `</tr>`;
+    k.monthly.map((x,i)=>`<td class="${x[field]==null?'empty':''}${i===now?' now':''}">${x[field]!=null?rate(field,x[field],unit):'-'}</td>`).join("") + `</tr>`;
   const rows = k.monthlyRows.map(r=>row(r.label,r.field,r.unit!==undefined?r.unit:k.monthlyUnit)).join("");
   return `
     <div class="kpi-monthly">
