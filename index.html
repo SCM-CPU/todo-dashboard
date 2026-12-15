@@ -712,13 +712,18 @@
 .hcard td.diff .inc{margin-right:.3em;}
 .hcard td.diff .rate{min-width:0; padding:.05em .35em;}
 .hcard th.diff, .hcard td.diff{border-left:1px solid #e3e6ee;}
-.hub-lock{border-top:1px dashed var(--border); padding-top:.8em; display:flex; flex-wrap:wrap; align-items:center; gap:.6em; font-size:.92em; font-weight:700;}
-.hub-lock span{margin-right:auto;}
-.hub-lock small{font-weight:600; color:var(--sub); margin-left:.3em;}
-.hub-lock input{font:inherit; font-weight:500; padding:.35em .7em; border:1px solid var(--border); border-radius:.6em; width:13em; max-width:100%;}
-.hub-lock button{font:inherit; font-weight:700; padding:.35em 1em; border:0; border-radius:.6em; background:#16264d; color:#fff; cursor:pointer;}
-.hub-lock p{flex-basis:100%; margin:0; font-size:.84em; font-weight:600; color:var(--sub); text-align:right;}
-@media print{ .hub-lock{display:none;} }
+/* 로그인 화면: 비밀번호를 넣기 전에는 대시보드를 가린다 */
+#gate{display:none;}
+html.gated{overflow:hidden;}
+html.gated body>*:not(#gate){visibility:hidden !important;}
+html.gated #gate{display:grid; place-items:center; position:fixed; inset:0; z-index:2147483647; background:#eef1f7;}
+#gate form{width:min(340px, calc(100vw - 32px)); box-sizing:border-box; padding:26px 24px; background:#fff; color:#16264d; border:1px solid #dde2ec; border-radius:14px; box-shadow:0 12px 32px rgba(22,38,77,.12);}
+#gate h1{margin:0 0 14px; font-size:20px; font-weight:800;}
+#gate label{display:block; margin-bottom:6px; font-size:13.5px; color:#586878;}
+#gate input, #gate button{box-sizing:border-box; width:100%; padding:10px 12px; border-radius:8px; font:inherit;}
+#gate input{border:1px solid #bcc8d3;}
+#gate button{margin-top:10px; border:0; background:#16264d; color:#fff; font-weight:700; cursor:pointer;}
+#gate p{min-height:1.4em; margin:10px 0 0; font-size:13.5px; color:#a6321e;}
 /* 좁은 화면: 전역 '표를 카드로' 규칙을 되돌리고 가로로 밀어 보기 */
 @media screen and (max-width:860px){
 .hcard table, .p-detail .kpi-monthly-table{display:table; width:100%;}
@@ -738,6 +743,14 @@
 <script id="hubLock">window.__HUB_LOCK__={"iter": 600000, "iv": "aaN3QyyiBta14OUU", "ct": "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", "keys": [{"salt": "RQcT8QDu+jvzW6dZvad4DA==", "iv": "Z5RgY8aYc6zQuvuS", "key": "Kv/dKtJUVPsIOB39zH033/icYoSCAyIY7PvCKKLNIUiDziQJyoEblNoWK3+CLea/"}, {"salt": "N/c83E4FzejnQ16cwitRpA==", "iv": "sUF6F6j/KVyUIC1b", "key": "EiY/1K/XVYe83Mfz78a0wo8wdD+xqfuvuLgCapDlp6Eoe10NyhpUg86pUfFMa3cI"}, {"salt": "H8vf7OAII3GYwjUboJc6Pw==", "iv": "vWvspN/hacukidf4", "key": "hRvmpzLuVt80CXSAGfcyQ3xPENfbBvAVIdnZbpQBKSd+VuImhDyxEdH9ZQrLTz+z"}, {"salt": "/f91EilsjPJZX00RUYpskQ==", "iv": "6fiFDJ75RkpWXhjA", "key": "aEjSF1jebpEGVd3XufxBdoSw0EQjn1kyAcidTf9WL3xbd02k6MQtX5/N59zZ+hm+"}, {"salt": "L0BiaNhLQrCx4tS+W4PqQQ==", "iv": "KlEjOmb2+V1Rxw9k", "key": "oQvs9gwIx+k7Bbttv84JTTomaS4WzpXo7FJbeeBry6JJXSa6/RDo12Yc5w7bOpFW"}]};</script>
 </head>
 <body>
+<div id="gate"><form>
+  <h1>유통지원 PROJECT</h1>
+  <label for="gatePw">업무지도 비밀번호</label>
+  <input id="gatePw" type="password" autocomplete="current-password" required>
+  <button type="submit">열기</button>
+  <p role="status"></p>
+</form></div>
+<script>if(window.__HUB_LOCK__) document.documentElement.classList.add("gated");</script>
 
 <div id="tip" role="tooltip" hidden></div>
 
@@ -1193,7 +1206,7 @@ function svcPillarHtml(list){
 // ===== 거점 협력사 매출·이익 (대외비: 웹에는 암호문(__HUB_LOCK__)만, 평문 hub_data.js는 이 PC에만) =====
 let hubTab="sales", hubOpen=false;
 function hubHtml(){
-  const H=window.__HUB_DATA__; if(!H) return hubLockHtml();
+  const H=window.__HUB_DATA__; if(!H) return "";   // 로그인 전(또는 자료 없음)
   const li=H.last-1, dg={sales:1, profit:2}, name={sales:"매출", profit:"이익"};
   const first=H.sales.m.findIndex(v=>v!=null), months=[]; for(let i=first;i<=li;i++) months.push(i);
   const f=(v,p)=>v.toLocaleString("ko-KR",{minimumFractionDigits:p, maximumFractionDigits:p});
@@ -1223,15 +1236,9 @@ function hubHtml(){
   </div>`;
 }
 
-// 비밀번호는 업무지도와 같은 것. 같은 탭에서 한 번 열면 다시 묻지 않는다(업무지도와 같은 저장 키).
+// 로그인 화면: 업무지도와 같은 비밀번호로 대시보드를 열면 거점 협력사 매출·이익도 함께 열린다.
+// 같은 탭에서 한 번 열면 다시 묻지 않는다(업무지도와 같은 저장 키).
 const HUB_PW_KEY="workmap-pw";
-let hubTyped="", hubMsg="";
-function hubLockHtml(){
-  if(!window.__HUB_LOCK__) return "";
-  return `<form class="hub-lock"><span>🔒 거점 협력사 매출·이익 <small>대외비</small></span>
-    <input type="password" autocomplete="current-password" placeholder="업무지도 비밀번호" aria-label="비밀번호" value="${hubTyped.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}">
-    <button type="submit">열기</button><p role="status">${hubMsg}</p></form>`;
-}
 async function hubUnlock(pw){
   const d=window.__HUB_LOCK__, bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const gcm=(key,iv,ct)=>crypto.subtle.decrypt({name:"AES-GCM", iv:bytes(iv)}, key, ct);
@@ -1245,21 +1252,25 @@ async function hubUnlock(pw){
   const key=await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   window.__HUB_DATA__=JSON.parse(new TextDecoder().decode(await gcm(key,d.iv,bytes(d.ct))));
   try{ sessionStorage.setItem(HUB_PW_KEY,pw); }catch(e){}
-  hubTyped=""; hubMsg="";
   return true;
 }
-function hubWireLock(){
-  const panel=document.getElementById("kpiPanel");
-  panel.addEventListener("input", e=>{ if(e.target.closest(".hub-lock")) hubTyped=e.target.value; });
-  panel.addEventListener("submit", async e=>{
-    const f=e.target.closest(".hub-lock"); if(!f) return;
-    e.preventDefault();
-    const msg=f.querySelector("p"); msg.textContent="여는 중입니다.";
-    if(await hubUnlock(f.querySelector("input").value)){ hubOpen=true; rerenderKpiKeepOpen(); }
-    else { hubMsg="비밀번호가 맞지 않습니다."; rerenderKpiKeepOpen(); }
-  });
+function hubWireGate(){
+  if(!window.__HUB_LOCK__) return;   // 잠금 자료가 없는 화면(이 PC용)은 가리지 않는다
+  const gate=document.getElementById("gate"), form=gate.querySelector("form"), input=form.querySelector("input"), msg=form.querySelector("p");
+  const tryOpen=async pw=>{
+    msg.textContent="여는 중입니다.";
+    let ok=false;
+    try{ ok=await hubUnlock(pw); }
+    catch(e){ msg.textContent="이 주소에서는 열 수 없습니다. https 주소로 접속해 주세요."; return; }
+    if(!ok){
+      try{ sessionStorage.removeItem(HUB_PW_KEY); }catch(e){}
+      msg.textContent="비밀번호가 맞지 않습니다."; input.select(); return;
+    }
+    document.documentElement.classList.remove("gated"); gate.remove(); rerenderKpiKeepOpen();
+  };
+  form.addEventListener("submit", e=>{ e.preventDefault(); tryOpen(input.value); });
   let saved=null; try{ saved=sessionStorage.getItem(HUB_PW_KEY); }catch(e){}
-  if(saved && window.__HUB_LOCK__ && !window.__HUB_DATA__) hubUnlock(saved).then(ok=>{ if(ok) rerenderKpiKeepOpen(); });
+  if(saved) tryOpen(saved); else input.focus();
 }
 
 function renderKpiPanel(){
@@ -1358,7 +1369,7 @@ async function pollDirectTab(){
   }catch(e){}
 }
 
-hubWireLock();
+hubWireGate();
 
 // 기둥/칸 눌러서 같은 자리에서 펼침·접힘
 document.getElementById("kpiPanel").addEventListener("click", e=>{
