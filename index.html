@@ -420,23 +420,29 @@
     .chip-ok{font-size:.38em; font-weight:800; color:#1b1500; background:#e6cd8c; padding:.15em .7em; border-radius:2em; letter-spacing:0;}
 
     /* ---- 직거래 순도 막대(월별 그래프 밑) ---- */
-    .dp-row{display:flex; flex-direction:column; flex:1; min-height:0; gap:.7em;}
-    .dp-main{flex:1; min-width:0; min-height:12.5em; display:flex; flex-direction:column;}
-    .dp-sub{flex:none; height:10.5em; display:flex; flex-direction:column; gap:.3em; border-top:1px solid var(--border); padding-top:.5em;}
-    .dp-title{font-size:.76em; font-weight:800; opacity:.75; white-space:nowrap;}
+    .dp-row{display:flex; flex-direction:column; flex:1; min-height:0; gap:.45em;}
+    .dp-main{flex:1.15 1 0; min-width:0; min-height:8em; display:flex; flex-direction:column;}
+    .dp-sub{flex:1 1 0; min-height:8em; display:flex; flex-direction:column; gap:.2em; border-top:1px solid var(--border); padding-top:.3em;}
     .dp-plot{display:flex; flex:1; min-height:0; gap:2em;}
     .dp-grp{flex:1; display:flex; flex-direction:column; min-width:0;}
     .dp-bars{display:flex; flex:1; min-height:0; gap:.25em;}
     .dp-col{flex:1; display:flex; flex-direction:column; align-items:center; min-width:0;}
-    .dp-bw{position:relative; flex:1; width:100%; min-height:4em; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-bottom:1px solid var(--border);}
+    .dp-bw{position:relative; flex:1; width:100%; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-bottom:1px solid var(--border);}
     .dp-bw b{font-size:.74em; font-weight:800; font-variant-numeric:tabular-nums;}
-    .dp-bw i{display:block; width:68%; max-width:2.8em; border-radius:.25em .25em 0 0; background:#b9c0d0;}
+    .dp-bw i{display:block; height:calc((100% - 1.4em) * var(--r)); flex:none; width:68%; max-width:2.8em; border-radius:.25em .25em 0 0; background:#b9c0d0;}
     .dp-col.cur .dp-bw i{background:var(--accent);}
     .dp-col span{font-size:.7em; opacity:.75; white-space:nowrap;}
-    .dp-name{font-size:.76em; font-weight:700; text-align:center; white-space:nowrap; margin-top:.15em;}
+    .dp-name{font-size:.76em; font-weight:700; text-align:center; line-height:1.3; margin-top:.15em;}
+    .dp-name span{display:inline-block; white-space:nowrap;}
     .dp-name em{font-style:normal; font-weight:800; color:#15803d;}
     .dp-name em.dn{color:#c2362b;}
     .numcell .ns .pc{white-space:nowrap;}
+    /* 넓은 화면: 직거래 칸 높이는 왼쪽 글상자에 맞추고(위아래 공백 없음) 그래프 두 개가 그 안을 나눠 쓴다 */
+    @media screen and (min-width:861px){
+      .p-direct .p-chart{position:relative; min-height:0;}
+      .dp-row{position:absolute; inset:0;}
+      .dp-main, .dp-sub, .dp-main .plot{min-height:0;}
+    }
 
     /* ---- 월별 막대 ---- */
     .p-chart{display:flex; flex-direction:column; min-width:0; min-height:6.5em; cursor:pointer;}
@@ -1187,11 +1193,10 @@ function outletDetail(k){
 function paceChart(dp){
   const all = [...dp.all, dp.now], ph = [...dp.ph, dp.pharma];
   const labels = [...dp.ms.map(m=>m+"월"), dp.asof];
-  const max = Math.max(...all)*1.2;
-  const grp = (name, vals, pp) => `<div class="dp-grp"><div class="dp-bars">${vals.map((v,i)=>`<div class="dp-col${i===vals.length-1?' cur':''}"><div class="dp-bw"><b>${nf(v)}</b><i style="height:${(v/max*100).toFixed(1)}%"></i></div><span>${labels[i]}</span></div>`).join("")}</div><div class="dp-name">${name} · ${dp.pvm}월 대비 <em class="${pp<0?'dn':''}">${pp<0?'▼':'▲'}${Math.abs(pp).toFixed(1)}%</em></div></div>`;
+  const max = Math.max(...all);
+  const grp = (name, vals, pp) => `<div class="dp-grp"><div class="dp-bars">${vals.map((v,i)=>`<div class="dp-col${i===vals.length-1?' cur':''}"><div class="dp-bw"><b>${nf(v)}</b><i style="--r:${(v/max).toFixed(3)}"></i></div><span>${labels[i]}</span></div>`).join("")}</div><div class="dp-name"><span>${name} 순도 · ${dp.bd}영업일 누계(억)</span> <span>${dp.pvm}월 대비 <em class="${pp<0?'dn':''}">${pp<0?'▼':'▲'}${Math.abs(pp).toFixed(1)}%</em></span></div></div>`;
   const say = (name, vals) => name + " " + vals.map((v,i)=>`${labels[i]} ${nf(v)}억`).join(", ");
   return `<div class="dp-sub" role="img" aria-label="직거래 순도: ${say("전체", all)}. ${say("제약", ph)}">
-    <div class="dp-title">순도 · 각 월 ${dp.bd}영업일까지 누계(억)</div>
     <div class="dp-plot">${grp("전체", all, dp.pp)}${grp("제약", ph, dp.pharmaPp)}</div>
   </div>`;
 }
