@@ -419,6 +419,25 @@
     .nbar i{display:block; height:100%; width:var(--w); border-radius:1em; background:linear-gradient(90deg, var(--accent-l), #fff); transform-origin:left;}
     .chip-ok{font-size:.38em; font-weight:800; color:#1b1500; background:#e6cd8c; padding:.15em .7em; border-radius:2em; letter-spacing:0;}
 
+    /* ---- 직거래 순도 막대(월별 그래프 밑) ---- */
+    .dp-row{display:flex; flex-direction:column; flex:1; min-height:0; gap:.7em;}
+    .dp-main{flex:1; min-width:0; min-height:12.5em; display:flex; flex-direction:column;}
+    .dp-sub{flex:none; height:10.5em; display:flex; flex-direction:column; gap:.3em; border-top:1px solid var(--border); padding-top:.5em;}
+    .dp-title{font-size:.76em; font-weight:800; opacity:.75; white-space:nowrap;}
+    .dp-plot{display:flex; flex:1; min-height:0; gap:2em;}
+    .dp-grp{flex:1; display:flex; flex-direction:column; min-width:0;}
+    .dp-bars{display:flex; flex:1; min-height:0; gap:.25em;}
+    .dp-col{flex:1; display:flex; flex-direction:column; align-items:center; min-width:0;}
+    .dp-bw{position:relative; flex:1; width:100%; min-height:4em; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-bottom:1px solid var(--border);}
+    .dp-bw b{font-size:.74em; font-weight:800; font-variant-numeric:tabular-nums;}
+    .dp-bw i{display:block; width:68%; max-width:2.8em; border-radius:.25em .25em 0 0; background:#b9c0d0;}
+    .dp-col.cur .dp-bw i{background:var(--accent);}
+    .dp-col span{font-size:.7em; opacity:.75; white-space:nowrap;}
+    .dp-name{font-size:.76em; font-weight:700; text-align:center; white-space:nowrap; margin-top:.15em;}
+    .dp-name em{font-style:normal; font-weight:800; color:#15803d;}
+    .dp-name em.dn{color:#c2362b;}
+    .numcell .ns .pc{white-space:nowrap;}
+
     /* ---- 월별 막대 ---- */
     .p-chart{display:flex; flex-direction:column; min-width:0; min-height:6.5em; cursor:pointer;}
     .chart{display:flex; flex-direction:column; flex:1; min-height:0;}
@@ -862,6 +881,8 @@ const KPI_DATA = [
   { cls:"kpi-direct", icon:"🔄", label:"직거래 활성화", value:"제약 41% / 그룹사 30%", target:"목표 50%",
     linkKey:"directUrl", linkTitle:"직거래 활성화 대시보드 열기 (구글시트 M열 1행 주소, 새 탭)",
     pct:Math.round((30-18)/(50-18)*100), valueNote:"(잔여 gap 20%p·월 134억, 연 매출 목표 3,875억)",
+    // 직거래 순도 — SAP 로우파일(VC 제외)로 5번 버튼이 갱신. 마감 자료(monthly·구글시트 직거래 탭)와 따로 관리한다
+    directPace:{asof:"12/15", bd:11, pvm:11, now:87.8, pv:118.7, pp:-26.1, pharma:60.0, pharmaPv:93.4, pharmaPp:-35.7, ms:[9,10,11], all:[145.2,146.1,118.7], ph:[111.4,110.9,93.4]},
     monthlyBase:"25년 18%, 월평균 129억", monthlyUnit:"%",
     monthlyRows:[{label:"제약",field:"pharma"},{label:"그룹",field:"group"},{label:"직거래",field:"revenue",unit:""},{label:"거점",field:"hub",unit:""}],
     // 출처: 직거래현황_26.11.xlsx(11월 마감, 10월까지는 직거래현황_26.10.xlsx) · 정리 시트(제약=대웅제약, 그룹=그룹사 계, 직거래) · 거점도매(매출) 시트 월별 총합계(대웅+바이오+한올, 병원+로컬+기타), VAT 10% 제외(÷1.1)
@@ -1091,8 +1112,11 @@ function numCellDirectVc(k, kind){
   const dpcTxt = dpc ? `<br><b>${dpc.asof?dpc.asof+" 현재":dpc.m+"월 진행 중"} 제약 ${dpc.pharma}% · 그룹사 ${dpc.group}%</b><br>${cur.m}월 대비 제약 <b class="pc${dpc.pharma<cur.pharma?' dn':''}">${dpc.pharma<cur.pharma?'▼':(dpc.pharma>cur.pharma?'▲':'＝')} ${Math.abs(dpc.pharma-cur.pharma)}%p</b>` : "";
   const pcur = kind==="vc" ? m.find(x=>x.partial && x.pp!=null) : null;   // 순도: 진행 중인 달 vs 지난달 같은 영업일 수 누계
   const pcTxt = pcur ? `<br><b>${pcur.asof} 현재 ${nf(pcur.val)}억</b> · ${pcur.pvm}월 ${pcur.bd}영업일 대비 <b class="pc${pcur.pp<0?' dn':''}">${pcur.pp<0?'▼':'▲'} ${Math.abs(pcur.pp).toFixed(1)}%</b><br><small>(${nf(pcur.pv)}억 → ${nf(pcur.val)}억 · ${(pcur.val-pcur.pv)<0?"-":"+"}${nf(Math.round(Math.abs(pcur.val-pcur.pv)*10)/10)}억)</small>` : "";
+  const dp = kind==="direct" ? k.directPace : null;   // 직거래 순도(로우파일 기준): 지난달 같은 영업일 수 누계와 비교
+  const ar = v => `<b class="pc${v<0?' dn':''}">${v<0?'▼':'▲'} ${Math.abs(v).toFixed(1)}%</b>`;
+  const dpTxt = dp ? `<br><b>${dp.asof} 현재 ${nf(dp.now)}억</b> · ${dp.pvm}월 ${dp.bd}영업일 대비 ${ar(dp.pp)}<br><small>(${nf(dp.pv)}억 → ${nf(dp.now)}억 · ${(dp.now-dp.pv)<0?"-":"+"}${nf(Math.round(Math.abs(dp.now-dp.pv)*10)/10)}억)</small><br>제약 ${nf(dp.pharma)}억 · ${ar(dp.pharmaPp)}` : "";
   const ns = kind==="direct"
-    ? `그룹사 <b>${cur.group}%</b> · ${k.target}<br>${stripParen(k.valueNote)}${dpcTxt}`
+    ? `그룹사 <b>${cur.group}%</b> · ${k.target}<br>${stripParen(k.valueNote)}${dpcTxt}${dpTxt}`
     : `${k.target}<br>${stripParen(k.valueNote)}${pcTxt}`;
   return `<button type="button" class="numcell" data-toggle="pillar" aria-expanded="false" title="눌러서 상세 보기">
       <span class="nl">${label}</span>
@@ -1159,6 +1183,19 @@ function outletDetail(k){
   return `<div class="dsub">처수 (가입처·가동처)</div>${outletChart(k, true)}${table}`;
 }
 
+// 직거래 순도 그래프: 9월부터 각 달의 같은 영업일 수 누계를 전체·제약으로 나눠 막대 비교
+function paceChart(dp){
+  const all = [...dp.all, dp.now], ph = [...dp.ph, dp.pharma];
+  const labels = [...dp.ms.map(m=>m+"월"), dp.asof];
+  const max = Math.max(...all)*1.2;
+  const grp = (name, vals, pp) => `<div class="dp-grp"><div class="dp-bars">${vals.map((v,i)=>`<div class="dp-col${i===vals.length-1?' cur':''}"><div class="dp-bw"><b>${nf(v)}</b><i style="height:${(v/max*100).toFixed(1)}%"></i></div><span>${labels[i]}</span></div>`).join("")}</div><div class="dp-name">${name} · ${dp.pvm}월 대비 <em class="${pp<0?'dn':''}">${pp<0?'▼':'▲'}${Math.abs(pp).toFixed(1)}%</em></div></div>`;
+  const say = (name, vals) => name + " " + vals.map((v,i)=>`${labels[i]} ${nf(v)}억`).join(", ");
+  return `<div class="dp-sub" role="img" aria-label="직거래 순도: ${say("전체", all)}. ${say("제약", ph)}">
+    <div class="dp-title">순도 · 각 월 ${dp.bd}영업일까지 누계(억)</div>
+    <div class="dp-plot">${grp("전체", all, dp.pp)}${grp("제약", ph, dp.pharmaPp)}</div>
+  </div>`;
+}
+
 function pillarHtml(k, kind){
   const vcn = kind==="vc" && k.outlets;
   const detailBig = monthChart(k, kind, true) + renderKpiMonthly(k) + (vcn ? outletDetail(k) : "");
@@ -1172,6 +1209,8 @@ function pillarHtml(k, kind){
       <div class="p-chart" data-toggle="pillar">${vcn
         ? `<div class="ctabs"><button type="button" data-ctab="rev" aria-pressed="${vcTab==="rev"}">매출</button><button type="button" data-ctab="out" aria-pressed="${vcTab==="out"}">처수</button></div>`
           + `<div class="cwrap c-rev">${monthChart(k, kind, false)}</div><div class="cwrap c-out">${outletChart(k, false)}</div>`
+        : kind==="direct" && k.directPace
+        ? `<div class="dp-row"><div class="dp-main">${monthChart(k, kind, false)}</div>${paceChart(k.directPace)}</div>`
         : monthChart(k, kind, false)}</div>
     </div>
     <div class="p-detail">${detailBig}</div>
