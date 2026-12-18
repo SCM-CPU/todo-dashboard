@@ -948,7 +948,7 @@ const KPI_DATA = [
       ],
       note:"종합도매 9개사 평균" } },
   { cls:"kpi-svc", icon:"⭐", label:"블록형 · VC도매", value:"A등급↑ 0/3 (11월 0/3)", target:"목표 3사 A 이상 (구색 30 · 재고 15 · 반품 25 · 품절 25)",
-    link:"https://script.google.com/macros/s/AKfycbz7CQu1gxzFQWtgu_BTommoaoWie4oHoN1BvhjBOG8cLItnGwL_qdwli6uF6L83J-I/exec", linkTitle:"VC 대시보드 열기",
+    link:"https://script.google.com/macros/s/AKfycbz7CQu1gxzFQWtgu_BTommoaoWie4oHoN1BvhjBOG8cLItnGwL_qdwli6uF6L83J-I/exec", linkBlank:true, linkTitle:"VC 대시보드 열기 (새 탭)",
     pct:Math.round(3/3*100), sub:"12월 중간(12/18) · 인천 89→86점 B, 복산 87→86점 B, 백제 86점 B 유지",
     slaTitle:"SLA 평가 · VC도매 (11월 확정 → 12/18 현재)",
     sla:[
@@ -1207,7 +1207,7 @@ function pillarHtml(k, kind){
   return `
   <section class="pillar p-${kind}" data-pillar="${kind}"${vcn ? ` data-ctab="${vcTab}"` : ""}>
     <div class="p-head"><span class="kpi-icon">${k.icon}</span>${kpiLabelHtml(k)}
-      ${kind==="vc" ? '<a class="slot-vc-door" href="http://127.0.0.1:8765/" target="_blank" rel="noopener" title="품절약 서재 (박중문 PC에서 서재가 켜져 있을 때만 열림)">📚 품절약 협조 ▸</a>' : ''}
+      ${kind==="vc" ? '<a class="slot-vc-door" href="https://scm-cpu.github.io/VC-SLA/soldout/" target="_blank" rel="noopener" title="시장 품절약 사이트 열기 (새 탭)">📚 품절약 협조 ▸</a>' : ''}
       <button type="button" class="p-toggle" data-toggle="pillar" aria-expanded="false">상세</button></div>
     <div class="p-body">
       ${vcn ? `<div class="nstack">${numCellDirectVc(k, kind)}${numCellOutlets(k)}</div>` : numCellDirectVc(k, kind)}
