@@ -795,7 +795,7 @@ html.gated #gate{display:grid; place-items:center; position:fixed; inset:0; z-in
       <button id="dwLogisticsBtn">🚚 대웅물류현황</button>
       <button id="returnBtn">♻️ 환입·폐기</button>
       <button id="scheduleBtn">📅 일정표</button>
-      <button id="seojaeBtn" title="품절약 서재 열기 (박중문 PC에서만 열림)">📚 품절약 서재</button>
+      <button id="seojaeBtn" title="품절약 서재 열기 (새 탭 · 회사 내부망에서만 열림)">📚 품절약 서재</button>
       <button id="scmBtn">🗺️ SCM</button>
       <button id="epmBtn">📈 EPM</button>
       <button id="printBtn">🖨 PDF로 출력</button>
@@ -2113,7 +2113,7 @@ document.getElementById("dwLogisticsBtn").addEventListener("click", ()=>{ if(DW_
 document.getElementById("epmBtn").addEventListener("click", ()=>window.open("https://epm2026.vercel.app/dashboard","_blank"));
 document.getElementById("returnBtn").addEventListener("click", ()=>window.open("http://10.1.206.105:8080/%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C/%EB%A7%A4%EC%B6%9C%ED%9D%90%EB%A6%84%EB%8F%84/index.html","_blank"));
 document.getElementById("scheduleBtn").addEventListener("click", ()=>window.open("schedule.html","_blank"));
-document.getElementById("seojaeBtn").addEventListener("click", ()=>{ location.href="seojae://start"; });   // 박중문 PC 전용: 품절약서재_프로토콜_등록.reg → world.py
+document.getElementById("seojaeBtn").addEventListener("click", ()=>{ window.open("http://10.1.204.152:8780/","_blank","noopener"); });   // 서버 PC의 품절약 서재 (접속코드 필요)
 document.getElementById("serverLightBtn").addEventListener("click", ()=>{ location.href="serverlight://open"; });   // 이 PC 전용: 서버신호등_프로토콜_등록.reg → "서버 신호등 - 담당자용.exe"
 document.getElementById("scmBtn").addEventListener("click", ()=>{ if(SCM_URL) window.open(SCM_URL,"_blank"); });
 
