@@ -967,10 +967,14 @@ const KPI_DATA = [
       note:"VC 3사 단순 평균 · 5월은 평가방식이 달라 구색만 비교 가능 · 재고금액은 110% 상한 · 12/28 현재는 진행중 중간값(최종 아님)" } }
 ];
 
+// 달 이름: 해가 바뀐 1월은 "27년 1월"로 적는다. y가 없는 값은 2026년.
+function monthLabel(x){ return (x.y>2026 && x.m===1) ? `${x.y%100}년 1월` : `${x.m}월`; }
+function yearLabel(ms){ return [...new Set(ms.map(x=>(x.y||2026)%100))].join("~")+"년"; }
+
 function renderKpiMonthly(k){
   const main = (k.monthlyRows[0]||{}).field;
   let now=-1; k.monthly.forEach((x,i)=>{ if(x[main]!=null && !x.partial) now=i; });   // 마감된 가장 늦은 달 강조
-  const heads = k.monthly.map((x,i)=>`<th${i===now?' class="now"':''}>${x.m}월</th>`).join("");
+  const heads = k.monthly.map((x,i)=>`<th${i===now?' class="now"':''}>${monthLabel(x)}</th>`).join("");
   const rate = (field, v, unit) => {
     if(!["pp","ppx","dact","djoin"].includes(field)) return v+unit;
     const n = parseFloat(String(v).replace(/,/g,""));
@@ -983,7 +987,7 @@ function renderKpiMonthly(k){
     <div class="kpi-monthly">
       <div class="kpi-monthly-base"><span>${k.monthlyBase}</span><span class="kpi-monthly-unit">(${k.unitLabel||"단위: 억 원"})</span></div>
       <table class="kpi-monthly-table">
-        <thead><tr><th>26년</th>${heads}</tr></thead>
+        <thead><tr><th>${yearLabel(k.monthly)}</th>${heads}</tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
@@ -1037,10 +1041,10 @@ function monthChart(k, kind, big){
     const v = x[f];
     const st = v==null ? "future" : (i===li ? "cur" : "past");
     const h = v==null ? 0 : (v/scale*100).toFixed(1);
-    let tip = `${x.m}월 · 아직 없음`, inner = "";
+    let tip = `${monthLabel(x)} · 아직 없음`, inner = "";
     if(v!=null){
       if(kind==="direct"){
-        tip = `${x.m}월${x.partial?(x.asof?` ${x.asof} 현재`:" 진행 중"):""} · 제약 ${x.pharma}% · 그룹사 ${x.group}% · 직거래 ${x.revenue}억`;
+        tip = `${monthLabel(x)}${x.partial?(x.asof?` ${x.asof} 현재`:" 진행 중"):""} · 제약 ${x.pharma}% · 그룹사 ${x.group}% · 직거래 ${x.revenue}억`;
         if(big){
           const hg = (x.group/scale*100).toFixed(1);
           inner = `<i class="bar" style="--i:${i}"></i><i class="bar b" style="--i:${i};height:${hg}%"></i>`;
@@ -1067,7 +1071,7 @@ function monthChart(k, kind, big){
       overlay += `<svg class="gline" viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
     }
   }
-  const axis = m.map((x,i)=>`<span class="${i===li?'cur':''}">${x.partial&&x.asof ? x.asof+" 현재" : x.m+"월"}</span>`).join("");   // 진행 중인 달은 "11/8 현재"처럼 기준일 표시(VC 평가와 동일)
+  const axis = m.map((x,i)=>`<span class="${i===li?'cur':''}">${x.partial&&x.asof ? x.asof+" 현재" : monthLabel(x)}</span>`).join("");   // 진행 중인 달은 "11/8 현재"처럼 기준일 표시(VC 평가와 동일)
   let note = "";
   if(kind==="direct") note = big
     ? `<span><i style="background:var(--blue)"></i>제약 직거래율</span><span><i style="background:var(--orange)"></i>그룹사</span><span>점선: 목표 ${goal}%</span>`
@@ -1109,14 +1113,14 @@ function svcHint(k){
 function numCellDirectVc(k, kind){
   const m = k.monthly;
   const f = kind==="direct" ? "pharma" : "val";
-  let li = lastIdx(m, f); while(li>0 && m[li].partial) li--;   // 진행 중인 달(partial)은 큰 숫자에서 제외: 마감된 달 기준
+  let li = lastIdx(m, f); while(li>0 && (m[li].partial || m[li][f]==null)) li--;   // 진행 중인 달(partial)은 큰 숫자에서 제외: 마감된 달 기준
   const cur = m[li], prev = li>0 ? m[li-1] : null;
   const d = prev && prev[f]!=null ? cur[f]-prev[f] : null;
   const unit = kind==="direct" ? "%" : "억";
   const dTxt = d==null ? "" : `<span class="delta${d<0?' dn':''}">${d<0?'▼':'▲'} ${nf(Math.abs(Math.round(d*10)/10))}${kind==="direct"?'%p':'억'}</span>`;
-  const label = kind==="direct" ? `${cur.m}월 제약 직거래율` : `${cur.m}월 VC 매출`;
-  const dpc = kind==="direct" ? m.find(x=>x.partial && x.pharma!=null) : null;   // 직거래: 진행 중인 달(시트 2번째 탭의 날짜 값)
-  const dpcTxt = dpc ? `<br><b>${dpc.asof?dpc.asof+" 현재":dpc.m+"월 진행 중"} 제약 ${dpc.pharma}% · 그룹사 ${dpc.group}%</b><br>${cur.m}월 대비 제약 <b class="pc${dpc.pharma<cur.pharma?' dn':''}">${dpc.pharma<cur.pharma?'▼':(dpc.pharma>cur.pharma?'▲':'＝')} ${Math.abs(dpc.pharma-cur.pharma)}%p</b>` : "";
+  const label = kind==="direct" ? `${monthLabel(cur)} 제약 직거래율` : `${cur.m}월 VC 매출`;
+  const dpc = kind==="direct" ? m.filter(x=>x.partial && x.pharma!=null).pop() : null;   // 직거래: 진행 중인 달(시트 2번째 탭의 날짜 값)
+  const dpcTxt = dpc ? `<br><b>${dpc.asof?dpc.asof+" 현재":monthLabel(dpc)+" 진행 중"} 제약 ${dpc.pharma}% · 그룹사 ${dpc.group}%</b><br>${monthLabel(cur)} 대비 제약 <b class="pc${dpc.pharma<cur.pharma?' dn':''}">${dpc.pharma<cur.pharma?'▼':(dpc.pharma>cur.pharma?'▲':'＝')} ${Math.abs(dpc.pharma-cur.pharma)}%p</b>` : "";
   const pcur = kind==="vc" ? m.find(x=>x.partial && x.pp!=null) : null;   // 순도: 진행 중인 달 vs 지난달 같은 영업일 수 누계
   const pcTxt = pcur ? `<br><b>${pcur.asof} 현재 ${nf(pcur.val)}억</b> · ${pcur.pvm}월 ${pcur.bd}영업일 대비 <b class="pc${pcur.pp<0?' dn':''}">${pcur.pp<0?'▼':'▲'} ${Math.abs(pcur.pp).toFixed(1)}%</b><br><small>(${nf(pcur.pv)}억 → ${nf(pcur.val)}억 · ${(pcur.val-pcur.pv)<0?"-":"+"}${nf(Math.round(Math.abs(pcur.val-pcur.pv)*10)/10)}억)</small>` : "";
   const dp = kind==="direct" ? k.directPace : null;   // 직거래 순도(로우파일 기준): 지난달 같은 영업일 수 누계와 비교
@@ -1155,7 +1159,7 @@ function outletChart(k, big){
     return `<div class="bw ${st}" style="--h:${v==null ? 0 : (v/scale*100).toFixed(1)}%;--hj:${hj}%" data-tip="${tip}" tabindex="0">${jb}${v==null ? "" : `<i class="bar" style="--i:${i}"></i>`}${lab}</div>`;
   }).join("");
   const overlay = `<div class="goal lft" style="--b:${(o.goal/scale*100).toFixed(1)}%"><span>목표 ${nfc(o.goal)}처</span></div>`;
-  const axis = m.map((x,i)=>`<span class="${i===li?'cur':''}">${x.partial&&x.asof ? x.asof+" 현재" : x.m+"월"}</span>`).join("");
+  const axis = m.map((x,i)=>`<span class="${i===li?'cur':''}">${x.partial&&x.asof ? x.asof+" 현재" : monthLabel(x)}</span>`).join("");
   const note = `<span><i style="background:var(--accent)"></i>가동처수(진한 막대·핵심)</span><span><i style="background:var(--orange);opacity:.4"></i>가입처수(연한 막대·가동처 포함)</span>` + (big ? `<span>점선: 목표 ${nfc(o.goal)}처 · ${m[li].m}월은 ${m[li].partial ? m[li].asof+" 현재(진행 중)" : o.asof} · ▲ 전월 대비 증가</span>` : "");
   return `<div class="chart${big?' big':''}"><div class="plot"><div class="cols">${cols}</div>${overlay}</div><div class="axis">${axis}</div><div class="cnote">${note}</div></div>`;
 }
@@ -1344,14 +1348,15 @@ function directCsv(text){
   return rows.filter(r=>!(r.length===1 && r[0].trim()===""));
 }
 function wonNum(s){ const t=String(s==null?"":s).replace(/[^0-9.\-]/g,""); const n=parseFloat(t); return (t===""||isNaN(n)) ? null : n; }
-function directLabel(lab){   // → {m, partial, asof} 또는 null
+function directLabel(lab){   // → {y, m, partial, asof} 또는 null. 연도가 안 적힌 칸은 y=null
   lab=lab.split(/\s*[~～〜]\s*/).pop();   // "2026-12-01~2026-12-07" 같은 기간은 끝 날짜 기준
-  let a;
-  if((a=lab.match(/^(\d{1,2})\s*월\s*마감$/))) return {m:+a[1], partial:false, asof:""};
-  if((a=lab.match(/^(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?$/))) return {m:+a[2], partial:true, asof:`${+a[2]}/${+a[3]}`};
-  if((a=lab.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})$/))) return {m:+a[1], partial:true, asof:`${+a[1]}/${+a[2]}`};
-  if((a=lab.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/)) || (a=lab.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*현재)?$/))) return {m:+a[1], partial:true, asof:`${+a[1]}/${+a[2]}`};
-  if((a=lab.match(/^(\d{1,2})\s*월/))) return {m:+a[1], partial:true, asof:""};   // "12월1주차"처럼 날짜가 없는 문구: 진행 중으로만 표시
+  let a, y=null;
+  if((a=lab.match(/^(\d{4}|\d{2})\s*년\s*/))){ y=+a[1]; if(y<100) y+=2000; lab=lab.slice(a[0].length); }
+  if((a=lab.match(/^(\d{1,2})\s*월\s*마감$/))) return {y, m:+a[1], partial:false, asof:""};
+  if((a=lab.match(/^(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?$/))) return {y:+a[1], m:+a[2], partial:true, asof:`${+a[2]}/${+a[3]}`};
+  if((a=lab.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})$/))) return {y:+a[3], m:+a[1], partial:true, asof:`${+a[1]}/${+a[2]}`};
+  if((a=lab.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/)) || (a=lab.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*현재)?$/))) return {y, m:+a[1], partial:true, asof:`${+a[1]}/${+a[2]}`};
+  if((a=lab.match(/^(\d{1,2})\s*월/))) return {y, m:+a[1], partial:true, asof:""};   // "12월1주차"처럼 날짜가 없는 문구: 진행 중으로만 표시
   return null;
 }
 function parseDirectTab(table){
@@ -1367,26 +1372,37 @@ function parseDirectTab(table){
     const s=sets.get(lab); (s[co]=s[co]||{})[kd==="DCM"?"dcm":"dir"]=v;
   });
   const out=[];
+  let cur={y:2026, m:11};   // 시트는 아래로 갈수록 최근. 연도 없는 칸("12월 마감")은 앞 줄 날짜에 가장 가까운 해로 본다
   sets.forEach((s,lab)=>{
     const rate=c=>{ const o=s[c]; if(!o||o.dir==null||o.dcm==null) return null; return {d:o.dir, h:o.dcm/1.1, r:o.dir/(o.dir+o.dcm/1.1)*100}; };
     const p=rate("대웅제약"), g=rate("그룹"), L=directLabel(lab);
-    if(!p||!g||!L||L.m<1||L.m>12) return;   // 값이 아직 안 들어온 날짜는 건너뜀
-    out.push({m:L.m, partial:L.partial, asof:L.asof, pharma:Math.round(p.r), group:Math.round(g.r), revenue:Math.round(g.d/1e8), hub:Math.round(g.h/1e8), _d:g.d/1e8, _h:g.h/1e8});
+    if(!L||L.m<1||L.m>12) return;
+    if(L.y==null) L.y = cur.y + (L.m-cur.m>6 ? -1 : (cur.m-L.m>6 ? 1 : 0));
+    cur={y:L.y, m:L.m};
+    if(!p||!g) return;   // 값이 아직 안 들어온 날짜는 건너뜀
+    out.push({y:L.y, m:L.m, partial:L.partial, asof:L.asof, pharma:Math.round(p.r), group:Math.round(g.r), revenue:Math.round(g.d/1e8), hub:Math.round(g.h/1e8), _d:g.d/1e8, _h:g.h/1e8});
   });
   return out;
 }
 function applyDirectTab(entries){
-  const k=KPI_DATA[0], m=k.monthly;
-  m.forEach((x,i)=>{ if(x._tabPartial) m[i]={m:x.m, pharma:null, group:null, revenue:null, hub:null}; });   // 시트에서 지워진 진행 중 값은 되돌림
+  const k=KPI_DATA[0];
+  if(!k._base) k._base = k.monthly.map(x=>({...x, y:2026}));   // 파일에 적힌 값(2026년)은 그대로 두고 매번 여기서 다시 만든다 → 시트에서 지운 값은 자동으로 되돌아감
+  const m = k._base.map(x=>({...x}));
+  const ym = x => x.y*12 + x.m - 1;
+  const now = new Date(), limit = now.getFullYear()*12 + now.getMonth() + 1;   // 다음 달보다 뒤는 날짜 오타로 보고 무시
   entries.forEach(e=>{
-    const t=m[e.m-1]; if(!t) return;
-    if(e.partial && t._tabFull) return;   // 마감값이 있는 달은 진행 중 값으로 덮지 않음
-    const n={m:e.m, pharma:e.pharma, group:e.group, revenue:e.revenue, hub:e.hub, _d:e._d, _h:e._h};
-    if(e.partial){ n.partial=1; n._tabPartial=1; if(e.asof) n.asof=e.asof; } else n._tabFull=1;
-    m[e.m-1]=n;
+    const key = ym(e);
+    if(key > limit) return;
+    while(key > ym(m[m.length-1])){ const n=ym(m[m.length-1])+1; m.push({y:Math.floor(n/12), m:n%12+1, pharma:null, group:null, revenue:null, hub:null}); }
+    const i = m.findIndex(x=>ym(x)===key); if(i<0) return;
+    if(e.partial && m[i]._tabFull) return;   // 마감값이 있는 달은 진행 중 값으로 덮지 않음
+    const n={y:e.y, m:e.m, pharma:e.pharma, group:e.group, revenue:e.revenue, hub:e.hub, _d:e._d, _h:e._h};
+    if(e.partial){ n.partial=1; if(e.asof) n.asof=e.asof; } else n._tabFull=1;
+    m[i]=n;
   });
-  let li=-1; m.forEach((x,i)=>{ if(x.pharma!=null && !x.partial) li=i; });
-  const c=m[li];
+  k.monthly = m.slice(-12);   // 그래프·표는 최근 12개월
+  const ms=k.monthly; let li=-1; ms.forEach((x,i)=>{ if(x.pharma!=null && !x.partial) li=i; });
+  const c=ms[li];
   if(c && c._d!=null){   // 마감된 가장 늦은 달 기준으로 요약 문구 갱신 (값이 시트에서 온 경우만)
     const tgt=((k.valueNote||"").match(/연 매출 목표 ([\d,]+억)/)||[])[1]||"3,875억";
     k.value=`제약 ${c.pharma}% / 그룹사 ${c.group}%`;
